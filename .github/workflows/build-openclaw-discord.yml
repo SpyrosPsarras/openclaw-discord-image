@@ -4,9 +4,7 @@ name: build-openclaw-discord
 on:
   push:
     branches: [main]
-    paths: ['images/openclaw-discord/**', '.github/workflows/build-openclaw-discord.yml']
   pull_request:
-    paths: ['images/openclaw-discord/**', '.github/workflows/build-openclaw-discord.yml']
   workflow_dispatch:
 
 permissions:

@@ -1,0 +1,77 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    ":dependencyDashboard",
+    ":semanticCommits"
+  ],
+  "hostRules": [
+    {
+      "description": "ghcr.io answers 429 when Renovate pages through huge tag lists quickly (immich-machine-learning has over 200,000 tags, read 1,000 per request), and Renovate reports that as no-result, so immich and the linuxserver *arr images got no updates. At 1 request per second, 235 pages in a row returned no 429 on 2026-12-03.",
+      "matchHost": "ghcr.io",
+      "maxRequestsPerSecond": 1
+    }
+  ],
+  "timezone": "Europe/Athens",
+  "schedule": [
+    "after 2am and before 6am"
+  ],
+  "prHourlyLimit": 4,
+  "prConcurrentLimit": 15,
+  "rebaseWhen": "behind-base-branch",
+  "labels": [
+    "renovate"
+  ],
+  "commitMessagePrefix": "[renovate]",
+  "automerge": true,
+  "platformAutomerge": true,
+  "minimumReleaseAge": "3 days",
+  "minimumReleaseAgeBehaviour": "timestamp-optional",
+  "packageRules": [
+    {
+      "description": "Majors wait for review. First in the list, so the rules below still override it.",
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "automerge": false
+    },
+    {
+      "description": "The openclaw-discord image: the OpenClaw base image and its @openclaw/discord and @openclaw/searxng-plugin pins must move together (the plugins declare a peer on the matching openclaw), so one group, reviewed by hand. sync-lock.sh rebuilds the lock with the base image's npm: Renovate left #2290's lock stale, and its own npm 12 step refused registry tarballs (EALLOWREMOTE) on #2560 and committed a broken lock, so Renovate's lock update is skipped and only sync-lock.sh writes it.",
+      "matchFileNames": [
+        "images/openclaw-discord/**"
+      ],
+      "groupName": "openclaw-discord image",
+      "automerge": false,
+      "skipArtifactsUpdate": true,
+      "constraints": {
+        "node": "24"
+      },
+      "postUpgradeTasks": {
+        "installTools": {
+          "node": {}
+        },
+        "commands": [
+          "bash images/openclaw-discord/sync-lock.sh"
+        ],
+        "fileFilters": [
+          "images/openclaw-discord/package-lock.json"
+        ],
+        "executionMode": "branch"
+      }
+    }
+  ],
+  "customManagers": [
+    {
+      "description": "Keep GH_VERSION in images/openclaw-discord/Dockerfile fresh. The marker sits on the line above the ARG because a Dockerfile ARG line cannot carry a trailing comment.",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^images/openclaw-discord/Dockerfile$/"
+      ],
+      "matchStrings": [
+        "#\\s*renovate:\\s*datasource=(?<datasource>\\S+)\\s+depName=(?<depName>\\S+)\\s*\\nARG GH_VERSION=(?<currentValue>\\S+)"
+      ],
+      "versioningTemplate": "semver",
+      "extractVersionTemplate": "^v?(?<version>.+)$"
+    }
+  ]
+}
