@@ -25,6 +25,7 @@ jobs:
       - name: Verify the image before publishing anything
         run: |
           cd images/openclaw-discord
+          node --test render.test.mjs
           docker build -t openclaw-discord:dev .
           chmod +x test.sh && ./test.sh
 
