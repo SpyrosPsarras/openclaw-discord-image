@@ -9,7 +9,6 @@ on:
 
 permissions:
   contents: read
-  packages: write
 
 jobs:
   build:
@@ -29,8 +28,18 @@ jobs:
           docker build -t openclaw-discord:dev .
           chmod +x test.sh && ./test.sh
 
+  # Only this job can write packages. Pull request builds never get that token.
+  publish:
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
       - name: Log in to GHCR
-        if: github.event_name != 'pull_request'
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
@@ -38,7 +47,6 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build and push
-        if: github.event_name != 'pull_request'
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: images/openclaw-discord
@@ -48,5 +56,4 @@ jobs:
             ghcr.io/spyrospsarras/openclaw-discord:latest
 
       - name: Print the digest to pin
-        if: github.event_name != 'pull_request'
         run: docker buildx imagetools inspect ghcr.io/spyrospsarras/openclaw-discord:${{ github.sha }} --format '{{.Manifest.Digest}}'
