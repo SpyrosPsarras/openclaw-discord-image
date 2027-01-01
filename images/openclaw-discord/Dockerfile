@@ -1,4 +1,4 @@
-FROM ghcr.io/openclaw/openclaw:2026.12.21@sha256:38464f4e1e145342bb937df81968ef6883ecd02e8db7acb71a1cbf0c00a4d791
+FROM ghcr.io/openclaw/openclaw:2026.12.27@sha256:d79d3e568b873ffb5980f8938b0eb21cd9082bde30104c8d057a6143971e8033
 
 # Links the GHCR package to this repo, so GITHUB_TOKEN may publish it.
 LABEL org.opencontainers.image.source=https://github.com/SpyrosPsarras/openclaw-discord-image
